@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JoJo's Bizarre Adventure — STAND BATTLE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Russo+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ÉCRAN TITRE -->
+  <div id="title-screen" class="screen">
+    <div class="menacing menacing-tl">ゴ</div>
+    <div class="menacing menacing-tr">ゴ</div>
+    <div class="menacing menacing-bl">ゴ</div>
+    <div class="menacing menacing-br">ゴ</div>
+    <div class="title-content">
+      <h1 class="game-title">JoJo's<span>Bizarre</span>Adventure</h1>
+      <h2 class="subtitle">★ STAND BATTLE ★</h2>
+      <p class="tagline">Un jeu de cartes TCG &amp; plateau</p>
+      <button id="arena-btn" class="big-btn">⚔️ STAND BATTLE — local (2 à 8)</button>
+      <button id="online-btn" class="big-btn">🌐 EN LIGNE — joue avec tes amis</button>
+      <button id="gamble-btn" class="big-btn">🎲 JOJO'S GAMBLE — vs D'Arby</button>
+      <button id="rules-btn" class="ghost-btn">Règles du jeu</button>
+    </div>
+  </div>
+
+  <!-- RÈGLES -->
+  <div id="rules-screen" class="screen hidden">
+    <div class="rules-box">
+      <h2>Règles — STAND BATTLE</h2>
+      <ul id="rules-list"></ul>
+      <button id="rules-close" class="big-btn">Compris !</button>
+    </div>
+  </div>
+
+  <!-- JEU -->
+  <div id="game-screen" class="screen hidden">
+    <!-- ZONE ENNEMI -->
+    <div class="player-zone enemy-zone">
+      <div class="hero" id="enemy-hero">
+        <div class="hero-avatar">🩸</div>
+        <div class="hero-info">
+          <div class="hero-name">DIO (CPU)</div>
+          <div class="hp-bar"><div class="hp-fill" id="enemy-hp-fill"></div><span id="enemy-hp-text">30</span></div>
+        </div>
+        <div class="will-display" id="enemy-will">🔮 0/0</div>
+        <div class="hand-count" id="enemy-hand-count">🂠 0</div>
+        <div class="deck-count" id="enemy-deck-count">📚 0</div>
+      </div>
+    </div>
+
+    <!-- PLATEAU -->
+    <div class="board">
+      <div class="lanes enemy-lanes" id="enemy-lanes"></div>
+      <div class="board-divider"><span>⚔ ZONE DE COMBAT ⚔</span></div>
+      <div class="lanes player-lanes" id="player-lanes"></div>
+    </div>
+
+    <!-- ZONE JOUEUR -->
+    <div class="player-zone you-zone">
+      <div class="hero" id="player-hero">
+        <div class="hero-avatar">⭐</div>
+        <div class="hero-info">
+          <div class="hero-name">TOI (Jotaro)</div>
+          <div class="hp-bar"><div class="hp-fill" id="player-hp-fill"></div><span id="player-hp-text">30</span></div>
+        </div>
+        <div class="will-display" id="player-will">🔮 1/1</div>
+        <div class="deck-count" id="player-deck-count">📚 0</div>
+      </div>
+      <div class="hand" id="player-hand"></div>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud">
+      <button id="end-turn-btn" class="turn-btn">FIN DU TOUR ▶</button>
+    </div>
+
+    <!-- LOG -->
+    <div class="log" id="log"></div>
+    <div class="hint" id="hint"></div>
+
+    <!-- ÉCRAN DE PASSATION (mode 2 joueurs) -->
+    <div id="pass-screen" class="pass-overlay hidden">
+      <div class="pass-box">
+        <div class="pass-icon">🔄</div>
+        <h2>Passe l'appareil</h2>
+        <p>Au tour de</p>
+        <div class="pass-player" id="pass-name">JOUEUR 2</div>
+        <p class="pass-sub">L'autre joueur ne doit pas voir ta main.</p>
+        <button id="pass-ready" class="big-btn">JE SUIS PRÊT ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EN LIGNE : MENU -->
+  <div id="online-menu" class="screen hidden">
+    <div class="setup-box">
+      <h2>🌐 Jouer en ligne</h2>
+      <div class="setup-row"><label>Pseudo</label><input id="o-name" class="o-input" maxlength="14" placeholder="Ton nom" /></div>
+      <button id="o-create" class="big-btn">CRÉER UN SALON</button>
+      <div class="o-or">— ou —</div>
+      <div class="setup-row"><label>Code</label><input id="o-code" class="o-input" maxlength="4" placeholder="ABCD" style="text-transform:uppercase" /></div>
+      <button id="o-join" class="big-btn">REJOINDRE</button>
+      <div class="o-msg" id="o-menu-msg"></div>
+      <button id="o-menu-back" class="ghost-btn">Retour</button>
+    </div>
+  </div>
+
+  <!-- EN LIGNE : LOBBY -->
+  <div id="online-lobby" class="screen hidden">
+    <div class="setup-box">
+      <h2>Salon <span id="o-lobby-code" class="o-code-badge">----</span></h2>
+      <p class="o-share">Partage ce code (ou le lien) à tes amis pour qu'ils rejoignent.</p>
+      <div id="o-lobby-players" class="lobby-list"></div>
+      <div id="o-host-controls" style="display:none">
+        <div class="setup-row"><label>Durée</label><div id="o-cfg-len" class="seg"></div></div>
+        <div class="setup-row"><label>Équipes</label><div id="o-cfg-teams" class="seg"></div></div>
+        <button id="o-start" class="big-btn">COMMENCER ▶</button>
+      </div>
+      <div id="o-lobby-wait" class="o-msg" style="display:none">En attente que l'hôte lance la partie…</div>
+      <div class="o-msg" id="o-lobby-msg"></div>
+      <button id="o-lobby-quit" class="ghost-btn">Quitter le salon</button>
+    </div>
+  </div>
+
+  <!-- EN LIGNE : JEU -->
+  <div id="online-game" class="screen hidden">
+    <div class="arena-roster" id="o-roster"></div>
+    <div class="arena-field opponents" id="o-opponents"></div>
+    <div class="arena-divider">⚔ Tour de <b id="o-turnname"></b> — <span id="o-actions">—</span> action(s)</div>
+    <div class="arena-field self" id="o-self"></div>
+    <div class="hand arena-hand" id="o-hand"></div>
+    <div class="hud">
+      <div class="actionbar" id="o-actionbar"></div>
+      <button id="o-endturn" class="turn-btn">FIN DU TOUR ▶</button>
+    </div>
+    <div class="hint" id="o-hint"></div>
+    <div class="log" id="o-log"></div>
+    <button id="o-quit" class="ghost-btn">Quitter</button>
+  </div>
+
+  <!-- ARENA : CONFIGURATION -->
+  <div id="arena-setup" class="screen hidden">
+    <div class="setup-box">
+      <h2>STAND BATTLE — Configuration</h2>
+      <div class="setup-row"><label>Joueurs</label><div id="setup-players" class="seg"></div></div>
+      <div class="setup-row"><label>Mode</label><div id="setup-mode" class="seg"></div></div>
+      <div class="setup-row"><label>Durée</label><div id="setup-len" class="seg"></div></div>
+      <button id="arena-go" class="big-btn">COMMENCER ▶</button>
+      <button id="arena-setup-back" class="ghost-btn">Retour</button>
+    </div>
+  </div>
+
+  <!-- ARENA : JEU -->
+  <div id="arena-screen" class="screen hidden">
+    <div class="arena-roster" id="arena-roster"></div>
+    <div class="arena-field opponents" id="arena-opponents"></div>
+    <div class="arena-divider">⚔ Tour de <b id="arena-active-name"></b> — <span id="arena-actions">2</span> action(s)</div>
+    <div class="arena-field self" id="arena-self"></div>
+    <div class="hand arena-hand" id="arena-hand"></div>
+    <div class="hud">
+      <div class="actionbar" id="arena-actionbar"></div>
+      <button id="arena-endturn" class="turn-btn">FIN DU TOUR ▶</button>
+    </div>
+    <div class="hint" id="arena-hint"></div>
+    <div class="log" id="arena-log"></div>
+    <button id="arena-quit" class="ghost-btn">Quitter</button>
+
+    <div id="arena-pass" class="pass-overlay hidden">
+      <div class="pass-box">
+        <div class="pass-icon">🔄</div>
+        <h2>Passe l'appareil</h2>
+        <p>Au tour de</p>
+        <div class="pass-player" id="arena-pass-name"></div>
+        <p class="pass-sub">Les autres ne doivent pas voir ta main.</p>
+        <button id="arena-pass-ready" class="big-btn">JE SUIS PRÊT ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOJO'S GAMBLE (vs D'Arby) -->
+  <div id="gamble-screen" class="screen hidden">
+    <div class="gamble-table">
+      <div class="g-side g-cpu">
+        <div class="g-name">🩸 D'ARBY</div>
+        <div class="g-coins" id="g-cpu-coins">🪙 6</div>
+        <div class="g-card back" id="g-cpu-card"></div>
+      </div>
+
+      <div class="g-pot-zone">
+        <div class="g-pot-label">POT</div>
+        <div class="g-pot-amount"><span id="g-pot">0</span> 🪙</div>
+        <div class="g-bet-info" id="g-bet-info"></div>
+      </div>
+
+      <div class="g-side g-you">
+        <div class="g-card" id="g-player-card"></div>
+        <div class="g-name">⭐ VOUS</div>
+        <div class="g-coins" id="g-player-coins">🪙 6</div>
+      </div>
+
+      <div class="g-actions" id="g-actions"></div>
+      <div class="log gamble-log" id="gamble-log"></div>
+      <button id="g-quit" class="ghost-btn">Quitter</button>
+    </div>
+  </div>
+
+  <!-- FIN DE PARTIE -->
+  <div id="end-screen" class="screen hidden">
+    <div class="end-box">
+      <h1 id="end-title">VICTOIRE</h1>
+      <p id="end-text"></p>
+      <button id="replay-btn" class="big-btn">REJOUER</button>
+      <button id="menu-btn" class="ghost-btn">Menu principal</button>
+    </div>
+  </div>
+
+  <script src="cards.js"></script>
+  <script src="arena-core.js"></script>
+  <script src="game.js"></script>
+  <script src="gamble.js"></script>
+  <script src="arena.js"></script>
+  <script src="online.js"></script>
+</body>
+</html>

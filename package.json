@@ -1,0 +1,11 @@
+{
+  "name": "jojo-stand-battle",
+  "version": "1.0.0",
+  "description": "JoJo's Bizarre Adventure — Stand Battle (jeu de cartes, solo/local/en ligne)",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.21.0"
+  }
+}
